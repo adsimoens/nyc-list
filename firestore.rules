@@ -1,0 +1,11 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // A list opens only with its full 22-character code. Codes can't be listed or searched.
+    match /trips/{code}/{part}/{id} {
+      function ok() { return code.matches('^[A-Za-z0-9]{22}$') && part in ['places', 'trip']; }
+      allow read, delete: if ok();
+      allow create, update: if ok() && request.resource.data.keys().size() <= 30;
+    }
+  }
+}
